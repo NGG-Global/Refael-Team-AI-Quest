@@ -11,7 +11,7 @@
  */
 
 import {
-  DIMENSIONS, ENVIRONMENTS, CONTRAST_PAIRS,
+  DIMENSIONS, CONTRAST_PAIRS,
   REPORT_SECTIONS, REPORT_TITLE, INSUFFICIENT, FORBIDDEN_PHRASES
 } from './content.js';
 import { splitStatements } from './text.js';
@@ -178,10 +178,6 @@ function dimensionSection(dimension, state) {
 
 function workSection(state) {
   const bullets = [];
-  const environment = ENVIRONMENTS.find((env) => env.id === state.environment);
-  if (environment) bullets.push(derived(`סביבת העבודה שסומנה: ${environment.label}.`));
-
-  const framing = bullets.length;
   const work = DIMENSIONS.find((dimension) => dimension.id === 'work');
   const marked = work.items.filter((item) => (state.ratings && state.ratings[item.id]) >= 4);
   if (marked.length) {
@@ -195,7 +191,7 @@ function workSection(state) {
   pushText(bullets, state, 'procChange', 'לשיפור או לשינוי');
   pushText(bullets, state, 'procFit', 'שילוב אפשרי של AI');
 
-  if (bullets.length === framing) bullets.push(derived(INSUFFICIENT));
+  if (!bullets.length) bullets.push(derived(INSUFFICIENT));
   return bullets;
 }
 
@@ -333,13 +329,12 @@ function questionsSection(state, ctx) {
 
 /**
  * Builds the distilled picture from the user's answers.
- * @param {{ratings: Object<string, number>, open: Object<string, string>, environment: string|null}} state
+ * @param {{ratings: Object<string, number>, open: Object<string, string>}} state
  */
 export function distill(state) {
   const safe = {
     ratings: (state && state.ratings) || {},
-    open: (state && state.open) || {},
-    environment: (state && state.environment) || null
+    open: (state && state.open) || {}
   };
 
   const tensions = Object.entries(TENSIONS).filter(([id, rules]) => {

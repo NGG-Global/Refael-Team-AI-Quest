@@ -292,7 +292,7 @@ img { max-width: 100%; display: block; }
 .field textarea:focus { outline: none; border-block-end-color: var(--accent-text); background: var(--ground-alt); }
 .field textarea:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
 
-/* --- environment choice --- */
+/* --- choice buttons --- */
 .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); margin-block-start: var(--s-6); }
 .choice {
   padding: var(--s-5); min-height: 72px;
@@ -307,12 +307,6 @@ img { max-width: 100%; display: block; }
 }
 .choice:hover { background: var(--accent-wash); box-shadow: inset 0 0 0 2px var(--accent-text); }
 .choice[aria-pressed='true'] { background: var(--blue); color: #fff; box-shadow: none; }
-
-.prompt {
-  margin-block-start: var(--s-6); padding: var(--s-5) var(--s-6);
-  background: var(--ground-alt); border-inline-start: 2px solid var(--blue);
-  font-size: var(--fs-body-lg); line-height: 1.5; color: var(--text-body);
-}
 
 /* --- step navigation --- */
 .stepnav {

@@ -9,8 +9,7 @@
  */
 
 import {
-  DIMENSIONS, SCALE, PRINCIPLES, ENVIRONMENTS, ENVIRONMENT_QUESTION,
-  PROCESS_FIELDS, ALL_ITEM_IDS
+  DIMENSIONS, SCALE, PRINCIPLES, PROCESS_STEP, PROCESS_FIELDS, ALL_ITEM_IDS
 } from './content.js';
 import { distill, toPlainText } from './engine.js';
 import { distribution, dimensionDetail, ratingsTable, scaleKey } from './charts.js';
@@ -32,7 +31,7 @@ const STEP_NAMES = {
   report: 'תמונת מצב'
 };
 
-const store = createStore('rafael-ai-readiness/v1', { ratings: {}, open: {}, environment: null });
+const store = createStore('rafael-ai-readiness/v1', { ratings: {}, open: {} });
 const state = store.state;
 
 let stepIndex = 0;
@@ -41,8 +40,7 @@ let goingBack = false;
 const unratedIn = (dimension) => dimension.items.filter((item) => !state.ratings[item.id]).length;
 const hasAnyAnswer = () =>
   ALL_ITEM_IDS.some((id) => state.ratings[id]) ||
-  Object.values(state.open).some((text) => String(text || '').trim()) ||
-  Boolean(state.environment);
+  Object.values(state.open).some((text) => String(text || '').trim());
 
 const onText = (id, value) => { state.open[id] = value; store.save(); };
 
@@ -185,38 +183,15 @@ function viewDimension(dimension) {
 }
 
 function viewProcess() {
-  const promptBox = el('div', { class: 'prompt', id: 'env-prompt', hidden: !state.environment });
-  const paintPrompt = () => {
-    const chosen = ENVIRONMENTS.find((env) => env.id === state.environment);
-    promptBox.hidden = !chosen;
-    promptBox.textContent = chosen ? chosen.prompt : '';
-  };
-
-  const buttons = ENVIRONMENTS.map((env) => el('button', {
-    class: 'choice',
-    type: 'button',
-    'aria-pressed': String(state.environment === env.id),
-    onClick: () => {
-      state.environment = env.id;
-      store.save();
-      buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(ENVIRONMENTS[index].id === env.id)));
-      paintPrompt();
-    },
-    text: env.label
-  }));
-
-  paintPrompt();
-
   return el('section', { class: `view${goingBack ? ' view--back' : ''}` }, [
     el('div', { class: 'page' }, [
       el('header', { class: 'step__head' }, [
-        el('span', { class: 'kicker', text: 'התאמה לסביבת העבודה' }),
-        el('h1', { class: 'step-title', text: ENVIRONMENT_QUESTION })
+        el('span', { class: 'kicker', text: PROCESS_STEP.kicker }),
+        el('h1', { class: 'step-title', text: PROCESS_STEP.title }),
+        el('p', { class: 'step__lead', text: PROCESS_STEP.lead })
       ]),
-      el('div', { class: 'choices', role: 'group', 'aria-label': ENVIRONMENT_QUESTION }, buttons),
-      promptBox,
-      el('div', { class: 'fields', style: 'margin-block-start: var(--s-10);' },
-        PROCESS_FIELDS.map((field) => textField(field, state.open, onText))),
+      el('div', { class: 'rule' }),
+      el('div', { class: 'fields' }, PROCESS_FIELDS.map((field) => textField(field, state.open, onText))),
       stepNav({ onBack: () => go('work', true), onNext: () => go('report'), nextLabel: 'הפקת תמונת מצב' })
     ])
   ]);

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { distill, toPlainText, violations } from '../assets/js/engine.js';
 import { splitStatements } from '../assets/js/text.js';
 import {
-  DIMENSIONS, ALL_ITEM_IDS, ALL_OPEN_IDS, ENVIRONMENTS,
+  DIMENSIONS, ALL_ITEM_IDS, ALL_OPEN_IDS,
   INSUFFICIENT, REPORT_SECTIONS
 } from '../assets/js/content.js';
 
@@ -19,7 +19,6 @@ const engineWritten = (report) =>
   );
 
 const filled = {
-  environment: 'production',
   ratings: {
     a1: 2, a2: 3, a3: 5, a4: 2, a5: 2, a6: 4, a7: 2,
     b1: 3, b2: 5, b3: 4, b4: 2, b5: 3, b6: 1, b7: 4,
@@ -60,14 +59,13 @@ test('fuzzing 600 answer sets produces no forbidden phrasing (§9)', () => {
   };
 
   for (let run = 0; run < 600; run += 1) {
-    const state = { ratings: {}, open: {}, environment: null };
+    const state = { ratings: {}, open: {} };
     for (const id of ALL_ITEM_IDS) {
       if (rnd() > 0.2) state.ratings[id] = 1 + Math.floor(rnd() * 5);
     }
     for (const id of ALL_OPEN_IDS) {
       if (rnd() > 0.4) state.open[id] = 'טקסט חופשי לבדיקה. שורה שנייה בתשובה.';
     }
-    if (rnd() > 0.3) state.environment = ENVIRONMENTS[Math.floor(rnd() * ENVIRONMENTS.length)].id;
 
     for (const text of engineWritten(distill(state))) {
       assert.deepEqual(violations(text), [], `run ${run}: ${text}`);
@@ -99,7 +97,6 @@ test("the user's own words are reproduced unchanged", () => {
 
 test('a rating and a free-text answer that disagree are held open, not resolved (§9 rule 4)', () => {
   const state = {
-    environment: 'development',
     ratings: Object.fromEntries(DIMENSIONS.find((d) => d.id === 'team').items.map((i) => [i.id, 5])),
     open: { teamDifficulty: 'בפועל אף אחד לא מצליח להוציא מזה משהו שימושי.' }
   };
@@ -116,10 +113,15 @@ test('a relative gap inside the answers is named (§9 rule 6)', () => {
 });
 
 test('sections with no supporting answer fall back to the §9 sentence', () => {
-  const ratingsOnly = { ratings: { a1: 3, b1: 3, c1: 3 }, open: {}, environment: 'hq' };
+  const ratingsOnly = { ratings: { a1: 3, b1: 3, c1: 3 }, open: {} };
   const report = distill(ratingsOnly);
   const blockers = report.sections.find((section) => section.id === 'blockers');
   assert.deepEqual(blockers.bullets.map((b) => b.text), [INSUFFICIENT]);
+});
+
+test('an environment value left in an older saved session does not reach the output', () => {
+  const report = distill({ ...filled, environment: 'production' });
+  assert.ok(!toPlainText(report).includes('סביבת העבודה'));
 });
 
 test('follow-up questions are questions, and never carry a proposed action (§8 f)', () => {

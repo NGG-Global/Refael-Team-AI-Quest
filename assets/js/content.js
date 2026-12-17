@@ -85,28 +85,18 @@ export const DIMENSIONS = [
   }
 ];
 
-/** §7 — the branching question and its three environment-specific framings. */
-export const ENVIRONMENTS = [
-  {
-    id: 'production',
-    label: 'ייצור',
-    prompt: 'חשוב/י על תהליך שבו קיימים עבודה ידנית, חזרתיות, איסוף או עיבוד מידע, בקרה, תכנון או קבלת החלטות. מה בתהליך הזה היית רוצה לבחון מחדש בעזרת AI?'
-  },
-  {
-    id: 'development',
-    label: 'פיתוח',
-    prompt: 'חשוב/י על תהליך שבו מושקע זמן רב בחיפוש, עיבוד מידע, ניתוח, תיעוד, יצירת חלופות או פתרון בעיות. מה בתהליך הזה היית רוצה לבחון מחדש בעזרת AI?'
-  },
-  {
-    id: 'hq',
-    label: 'מטה/אחר',
-    prompt: 'חשוב/י על תהליך עבודה משמעותי שבו יש עומס, חזרתיות, עיבוד מידע, תיאום או קבלת החלטות. מה בתהליך הזה היית רוצה לבחון מחדש בעזרת AI?'
-  }
-];
+/**
+ * §7 — the heading of the work-process step. The environment question
+ * (ייצור / פיתוח / מטה-אחר) was taken out of the questionnaire, so the step
+ * keeps the spec's environment-neutral framing, split into title and lead.
+ */
+export const PROCESS_STEP = {
+  kicker: 'תהליך עבודה',
+  title: 'מה היית רוצה לבחון מחדש בעזרת AI?',
+  lead: 'חשוב/י על תהליך עבודה משמעותי שבו יש עומס, חזרתיות, עיבוד מידע, תיאום או קבלת החלטות.'
+};
 
-export const ENVIRONMENT_QUESTION = 'מה מאפיין יותר את סביבת העבודה שלך?';
-
-/** §7 — the four fields shown to every user, whichever environment was chosen. */
+/** §7 — the four open fields of the work-process step. */
 export const PROCESS_FIELDS = [
   { id: 'procToday', label: 'מה קורה היום?' },
   { id: 'procChange', label: 'מה היית רוצה לשפר או לשנות?' },

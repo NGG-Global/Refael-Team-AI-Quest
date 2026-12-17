@@ -30,7 +30,7 @@ pasted into Copilot, which is where planning happens.
 | ממד א׳ — הצוות שלי | 7 rated statements, 3 open questions | §4 |
 | ממד ב׳ — אני כמנהל/ת | 7 rated statements, 2 open questions | §5 |
 | ממד ג׳ — העבודה שלנו | 5 rated statements | §6 |
-| תהליך עבודה | environment branch (ייצור / פיתוח / מטה-אחר) plus 4 open fields | §7 |
+| תהליך עבודה | 4 open fields on one work process (the environment question was removed) | §7 |
 | תמונת מצב | the distilled output, visualised and ready to copy | §8, §10 |
 
 ### How its output is produced
